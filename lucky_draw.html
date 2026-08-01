@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lucky Draw</title>
+<style>
+body{margin:0;background:#ffe6ef;font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}
+h1{color:#d81b60}.pointer{font-size:44px;margin-bottom:-10px}
+canvas{background:#fff;border-radius:50%;box-shadow:0 0 20px rgba(0,0,0,.25)}
+button{margin-top:20px;padding:14px 40px;border:none;border-radius:30px;background:#ff2d7a;color:#fff;font-size:22px;font-weight:bold}
+#winner{margin-top:20px;font-size:24px;color:#c2185b;font-weight:bold;text-align:center}
+</style></head>
+<body>
+<h1>🎁 Lucky Draw 🎁</h1>
+<div class="pointer">▼</div>
+<canvas id="wheel" width="420" height="420"></canvas>
+<button onclick="spin()">SPIN</button>
+<div id="winner"></div>
+<script>
+const names=["Shehr Bano","Kiran Shahzadi","Natasha Fatima","Bakhtawer"];
+const colors=["#ff8ab3","#ffd166","#caa8ff","#ff5d8f"];
+const canvas=document.getElementById("wheel"),ctx=canvas.getContext("2d");
+const size=420,radius=210;
+let currentRotation=0,spinning=false;
+function drawWheel(){
+const angle=2*Math.PI/names.length;
+ctx.clearRect(0,0,size,size);
+for(let i=0;i<names.length;i++){
+const start=i*angle-Math.PI/2,end=start+angle;
+ctx.beginPath();ctx.moveTo(radius,radius);ctx.arc(radius,radius,radius,start,end);
+ctx.fillStyle=colors[i];ctx.fill();
+ctx.save();ctx.translate(radius,radius);ctx.rotate(start+angle/2);
+ctx.fillStyle="#333";ctx.font="bold 18px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillText(names[i],radius*0.65,0);ctx.restore();
+}
+ctx.beginPath();ctx.arc(radius,radius,40,0,2*Math.PI);ctx.fillStyle="#d81b60";ctx.fill();
+ctx.fillStyle="#fff";ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText("SPIN",radius,radius+7);
+}
+drawWheel();
+function spin(){
+if(spinning)return;spinning=true;
+const winner=Math.floor(Math.random()*names.length);
+const slice=360/names.length;
+const target=360-(winner*slice+slice/2);
+currentRotation+=2160+target;
+canvas.style.transition="transform 6s ease-out";
+canvas.style.transform=`rotate(${currentRotation}deg)`;
+setTimeout(()=>{
+document.getElementById("winner").innerHTML="🎉 Winner<br>"+names[winner];
+alert("Winner: "+names[winner]);
+spinning=false;
+},6100);
+}
+</script></body></html>
